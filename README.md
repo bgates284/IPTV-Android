@@ -11,8 +11,14 @@ A native Android version of STREAM (the IPTV dashboard in the `IPTV` repo), buil
 - **Music**: a home screen of recommendations (trending songs, charts, playlists, new albums), search for songs,
   playlists and albums, favorites, recently played, your own playlists (a playlist or album you find can be saved as
   one), a queue, and "keep playing similar songs". **Songs don't play yet**; see below.
+- **Android Auto.** `PlaybackService` is also a media library (`MediaLibraryService`), so with the phone plugged
+  into the car STREAM appears on the car's display. It lists favorite stations, popular stations and favorite TV
+  channels (the sound only, since cars don't show video while driving). Voice search ("play jazz on STREAM") finds
+  stations, and the steering wheel buttons pause and play. Android Auto only lists apps installed from the Play Store
+  unless **Unknown sources** is turned on: in the Android Auto settings on the phone, tap *Version* about ten times to
+  unlock the developer settings, then turn on *Unknown sources* from the ⋮ menu.
 - **Playing with the screen off.** Everything plays through one player held by `PlaybackService`, a Media3
-  `MediaSessionService` that runs in the foreground while something plays. Radio and music keep going with the screen
+  `MediaLibraryService` that runs in the foreground while something plays. Radio and music keep going with the screen
   off or another app open, with controls in the notification shade and on the lock screen, and pause for calls or
   when headphones are unplugged.
 
@@ -23,8 +29,13 @@ watch history and resume.
 
 The music catalog (search, home screen, playlists and albums) comes from YouTube Music's public listings
 (`Shared/MusicCatalog.cs`, the same code as the desktop and web apps). Playing a song needs an address for its audio,
-which `MusicPlayer.Source` (an `IMusicSource`) supplies. This build has no source, so tapping a song says playback
-isn't set up. The desktop and web apps play songs through YouTube's own player instead (a hidden WebView2 or embed).
+which `MusicPlayer.Source` (an `IMusicSource`) supplies. `Services/YouTubeAudio.cs` finds each song's audio-only
+stream on YouTube with [YoutubeExplode](https://github.com/Tyrrrz/YoutubeExplode), and the phone's own player
+(Media3) plays it like radio: with the screen off, on the lock screen and through the media notification.
+
+This reads YouTube's pages the way its own player does, which YouTube's terms don't allow, and it breaks when YouTube
+changes them. When every song says it "couldn't be played", update the YoutubeExplode package first. The desktop and
+web apps play songs through YouTube's own player instead (a hidden WebView2 or embed).
 
 ## Shared code
 

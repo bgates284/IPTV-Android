@@ -76,7 +76,7 @@ internal static class MusicPlayer
 {
     public static readonly HttpClient Http = MusicCatalog.CreateClient();
     /// <summary>Where songs' audio comes from; null means music can be browsed and saved but not played.</summary>
-    public static IMusicSource? Source { get; set; }
+    public static IMusicSource? Source { get; set; } = new YouTubeAudio();
     public static List<Track> Queue { get; } = new();
     public static int Index { get; private set; } = -1;
     public static Track? Current => Index >= 0 && Index < Queue.Count ? Queue[Index] : null;
@@ -135,7 +135,7 @@ internal static class MusicPlayer
         var cts = resolving = new CancellationTokenSource(TimeSpan.FromSeconds(20));
         string? url = null;
         try { url = await Source.GetAudioUrlAsync(t.id, cts.Token); }
-        catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or InvalidOperationException) { }
+        catch (Exception) { } // unavailable, region-locked, or YouTube changed its pages: skipped below
         if (cts.IsCancellationRequested && resolving != cts) return; // another song was chosen meanwhile
         if (url == null) { Message?.Invoke($"“{t.title}” couldn't be played."); await NextAsync(skipFailure: true); return; }
         Playback.Play(url, new NowPlaying(t.title, t.artist, t.thumb, "Music", false));

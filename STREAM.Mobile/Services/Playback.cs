@@ -63,15 +63,30 @@ public static class Playback
     {
         var player = Exo;
         Current = info;
-        var meta = new MediaMetadata.Builder().SetTitle(info.Title)!.SetArtist(info.Subtitle)!;
-        if (Uri.TryCreate(info.Artwork, UriKind.Absolute, out var art) && art.Scheme is "http" or "https") meta.SetArtworkUri(Android.Net.Uri.Parse(info.Artwork));
-        var item = new MediaItem.Builder().SetUri(url)!.SetMediaMetadata(meta.Build())!;
-        // HLS addresses without .m3u8 in the path aren't recognized by their extension.
-        if (url.Contains(".m3u8", StringComparison.OrdinalIgnoreCase) || url.Contains("/hls/", StringComparison.OrdinalIgnoreCase)) item.SetMimeType(MimeTypes.ApplicationM3u8);
-        player.SetMediaItem(item.Build());
+        player.SetMediaItem(Item(url, info));
         player.Prepare();
         player.PlayWhenReady = true;
         StartService();
+        Changed?.Invoke();
+    }
+
+    /// <summary>A playable item with its title and artwork (shown in the notification, on the lock screen and in the car).</summary>
+    public static MediaItem Item(string url, NowPlaying info, string? mediaId = null, int? mediaType = null)
+    {
+        var meta = new MediaMetadata.Builder().SetTitle(info.Title)!.SetArtist(info.Subtitle)!.SetIsPlayable(Java.Lang.Boolean.True)!.SetIsBrowsable(Java.Lang.Boolean.False)!;
+        if (mediaType is { } type) meta.SetMediaType(Java.Lang.Integer.ValueOf(type));
+        if (Uri.TryCreate(info.Artwork, UriKind.Absolute, out var art) && art.Scheme is "http" or "https") meta.SetArtworkUri(Android.Net.Uri.Parse(info.Artwork));
+        var item = new MediaItem.Builder().SetUri(url)!.SetMediaMetadata(meta.Build())!;
+        if (mediaId != null) item.SetMediaId(mediaId);
+        // HLS addresses without .m3u8 in the path aren't recognized by their extension.
+        if (url.Contains(".m3u8", StringComparison.OrdinalIgnoreCase) || url.Contains("/hls/", StringComparison.OrdinalIgnoreCase)) item.SetMimeType(MimeTypes.ApplicationM3u8);
+        return item.Build()!;
+    }
+
+    /// <summary>Something else (the car) is starting this on the player: show it in the app too.</summary>
+    public static void Adopt(NowPlaying info)
+    {
+        Current = info;
         Changed?.Invoke();
     }
 

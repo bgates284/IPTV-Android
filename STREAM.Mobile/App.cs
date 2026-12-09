@@ -29,7 +29,16 @@ public sealed class App : Application
         Playback.Failed += (why) => { if (Playback.Current?.Kind == "Radio") Toast("This station couldn't be played (" + why + ")."); };
     }
 
-    protected override Window CreateWindow(IActivationState? activationState) => new(new AppShell());
+    protected override Window CreateWindow(IActivationState? activationState)
+    {
+        var window = new Window(new AppShell());
+        // Leaving the app (home, another app, or the screen turning off) pauses a film or channel; radio and music keep
+        // playing. Coming back resumes it.
+        bool pausedVideo = false;
+        window.Stopped += (_, _) => { if (Playback.Current?.IsVideo == true && Playback.IsPlaying) { Playback.Pause(); pausedVideo = true; } };
+        window.Resumed += (_, _) => { if (pausedVideo && Playback.Current?.IsVideo == true) Playback.Resume(); pausedVideo = false; };
+        return window;
+    }
 
     /// <summary>A short message at the bottom of the screen.</summary>
     public static void Toast(string text) => MainThread.BeginInvokeOnMainThread(() => Android.Widget.Toast.MakeText(Platform.AppContext, text, Android.Widget.ToastLength.Long)?.Show());
