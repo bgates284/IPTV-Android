@@ -8,6 +8,8 @@ namespace STREAM.Mobile;
 public sealed class AppSettings
 {
     public List<string> Playlists { get; set; } = new() { Library.DefaultPlaylist };
+    /// <summary>The free OMDb key movie descriptions are fetched with; empty when there is none.</summary>
+    public string OmdbKey { get; set; } = "";
     /// <summary>Stream addresses of favorite channels, films and episodes.</summary>
     public HashSet<string> Favorites { get; set; } = new(StringComparer.Ordinal);
 }

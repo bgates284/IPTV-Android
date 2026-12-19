@@ -83,6 +83,7 @@ public sealed class LibraryPage : ContentPage
     private async Task Open(ChannelItem item)
     {
         if (item.Episodes.Count > 0) await Navigation.PushAsync(new SeriesPage(item));
+        else if (item.Kind == "Movies") await Navigation.PushAsync(new MoviePage(item));
         else await Navigation.PushAsync(new PlayerPage(item));
     }
 

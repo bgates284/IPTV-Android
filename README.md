@@ -5,7 +5,8 @@ A native Android version of STREAM (the IPTV dashboard in the `IPTV` repo), buil
 ## What's in it
 
 - **Live TV, Movies, Series** from your M3U playlists (Settings, top right), with search, a category filter and
-  favorites (☆ on a card). Series open to their episodes by season. Video plays full screen in Media3 (ExoPlayer),
+  favorites (☆ on a card). Movies and series open to a page with the
+  description, rating and cast; series also list their episodes by season, with each episode's description. Video plays full screen in Media3 (ExoPlayer),
   which handles HLS, MPEG-TS and the usual file formats; Back stops it.
 - **Radio** from Radio Browser: the most-played stations, search by name or genre, and favorite stations.
 - **Music**: a home screen of recommendations (trending songs, charts, playlists, new albums), search for songs,
@@ -22,8 +23,15 @@ A native Android version of STREAM (the IPTV dashboard in the `IPTV` repo), buil
   off or another app open, with controls in the notification shade and on the lock screen, and pause for calls or
   when headphones are unplugged.
 
-Not ported yet: YouTube, Games, Kids, Themes, the details pages (TVmaze/OMDb/TMDb), the Live TV language filter, News,
+Not ported yet: YouTube, Games, Kids, Themes, TMDb banners and cast photos on the details pages, the Live TV language filter, News,
 watch history and resume.
+
+## Descriptions
+
+Series information comes from TVmaze, with no setup. Movie information comes from OMDb and needs a free key: get one
+at [omdbapi.com](https://www.omdbapi.com/apikey.aspx) and enter it under Settings → Movie descriptions. Only titles
+are sent. When a name in the playlist fits several titles, the page asks which one it is and remembers the answer.
+Unlike the desktop app, series always use TVmaze, even with an OMDb key.
 
 ## Music playback
 
@@ -40,7 +48,7 @@ web apps play songs through YouTube's own player instead (a hidden WebView2 or e
 ## Shared code
 
 `Shared/` holds copies of files from `IPTV/STREAM` (`PlaylistParser.cs`, `SeriesCatalog.cs`, `RadioDirectory.cs`,
-`MusicCatalog.cs`). Copy them again when those change.
+`MusicCatalog.cs`, `MovieCatalog.cs`, `SeriesMetadataClient.cs`, `OmdbMetadataClient.cs`). Copy them again when those change.
 
 ## Build
 
